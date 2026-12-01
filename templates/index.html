@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <button id="menuBtn" onclick="toggleSidebar()">☰</button>
+        <div>
+            <h2>AI Learning Assistant</h2>
+            <p>SSLC English Learning Support</p>
+        </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <h3>Previous Searches</h3>
+
+        <button class="new-chat" onclick="window.location.href='/'">
+            + New Chat
+        </button>
+
+        <div class="history-list">
+            {% if history %}
+                {% for item in history %}
+                    <form action="/" method="POST">
+                        <input
+                            type="hidden"
+                            name="question"
+                            value="{{ item[0] }}"
+                        >
+                        <button type="submit" class="history-item">
+                            {{ item[0] }}
+                        </button>
+                    </form>
+                {% endfor %}
+            {% else %}
+                <p class="history-item">No previous searches yet.</p>
+            {% endif %}
+        </div>
+    </aside>
+
+    <main>
+        <section class="container">
+
+            <h1>Ask Your Question</h1>
+            <p>Find answers from previous public examination questions.</p>
+
+            <form action="/" method="POST">
+                <textarea
+                    name="question"
+                    placeholder="Enter your question here..."
+                    rows="5"
+                    required>{{ submitted_question or '' }}</textarea>
+
+                <button type="submit" class="search-btn">
+                    Search Answer
+                </button>
+            </form>
+
+            <div class="result">
+                <h3>Search Result</h3>
+
+                {% if submitted_question %}
+                    <p><strong>Your Question:</strong></p>
+                    <p>{{ submitted_question }}</p>
+
+                    {% if result %}
+                        <p><strong>Matched Question:</strong></p>
+                        <p>{{ result.matched_question }}</p>
+
+                        <p><strong>Answer:</strong></p>
+                        <p>{{ result.answer }}</p>
+
+                        <p><strong>Year:</strong> {{ result.year }}</p>
+                        <p><strong>Marks:</strong> {{ result.marks }}</p>
+
+                    {% elif year_questions %}
+                        <h3>Questions from {{ year_questions[0].year }}</h3>
+
+                        {% for item in year_questions %}
+                            <div class="year-question">
+                                <p><strong>Question {{ loop.index }}:</strong></p>
+                                <p>{{ item.question }}</p>
+                                <p><strong>Answer:</strong></p>
+                                <p>{{ item.answer }}</p>
+                                <p><strong>Marks:</strong> {{ item.marks }}</p>
+                            </div>
+                            <hr>
+                        {% endfor %}
+
+                    {% elif repeat_info %}
+                        <h3>Question Repetition Details</h3>
+                        <p><strong>Matched Question:</strong></p>
+                        <p>{{ repeat_info.question }}</p>
+                        <p><strong>Number of years asked:</strong> {{ repeat_info.count }}</p>
+                        <p><strong>Exam years:</strong>
+                            {{ repeat_info.years | join(', ') }}
+                        </p>
+
+                    {% else %}
+                        <p>Sorry, this question is not available in our database.</p>
+                    {% endif %}
+
+                {% else %}
+                    <p>Your answer will appear here.</p>
+                {% endif %}
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>AI-Powered Interactive Learning Assistant</p>
+    </footer>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+
+</body>
+</html>

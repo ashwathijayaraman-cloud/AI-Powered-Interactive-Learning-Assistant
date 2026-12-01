@@ -1,0 +1,233 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5fa;
+    color: #222;
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+    height: 85px;
+    background: #243b64;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 15px;
+}
+
+header h2 {
+    font-size: 23px;
+}
+
+header p {
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+/* Menu Button */
+#menuBtn {
+    position: absolute;
+    left: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    width: 45px;
+    padding: 5px;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 85px;
+    left: 0;
+    width: 280px;
+    height: calc(100vh - 85px);
+    background: white;
+    padding: 25px 20px;
+    box-shadow: 3px 0 15px rgba(0,0,0,0.12);
+    z-index: 10;
+
+    transform: translateX(-110%);
+    transition: transform 0.3s ease;
+}
+
+.sidebar.active {
+    transform: translateX(0);
+}
+
+.sidebar h3 {
+    color: #243b64;
+    margin-bottom: 22px;
+    font-size: 19px;
+}
+
+/* New Chat */
+.new-chat {
+    width: 100%;
+    padding: 13px;
+    background: #243b64;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.new-chat:hover {
+    background: #36578d;
+}
+
+/* History Items */
+.history-item {
+    padding: 13px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #444;
+    font-size: 14px;
+}
+
+.history-item:hover {
+    background: #edf1f8;
+    color: #243b64;
+}
+
+/* Main Content */
+main {
+    min-height: calc(100vh - 155px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+}
+
+/* Question Container */
+.container {
+    width: 100%;
+    max-width: 700px;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.container h1 {
+    color: #243b64;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.container > p {
+    color: #666;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+/* Question Input */
+textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 16px;
+    border: 1px solid #ccd3df;
+    border-radius: 9px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #36578d;
+}
+
+/* Search Button */
+.search-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 16px;
+    background: #243b64;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.search-btn:hover {
+    background: #36578d;
+}
+
+/* Answer Section */
+.result {
+    margin-top: 28px;
+    padding: 22px;
+    background: #f3f5fa;
+    border-left: 4px solid #243b64;
+    border-radius: 9px;
+}
+
+.result h3 {
+    color: #243b64;
+    margin-bottom: 14px;
+}
+
+.result p {
+    margin-bottom: 11px;
+    line-height: 1.5;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 18px;
+    color: #777;
+    font-size: 13px;
+}
+
+/* Mobile View */
+@media (max-width: 600px) {
+    header {
+        height: 75px;
+    }
+
+    header h2 {
+        font-size: 19px;
+    }
+
+    #menuBtn {
+        left: 10px;
+        font-size: 24px;
+    }
+
+    .sidebar {
+        top: 75px;
+        height: calc(100vh - 75px);
+        width: 270px;
+    }
+
+    main {
+        padding: 25px 14px;
+    }
+
+    .container {
+        padding: 23px 18px;
+    }
+
+    .container h1 {
+        font-size: 23px;
+    }
+}
