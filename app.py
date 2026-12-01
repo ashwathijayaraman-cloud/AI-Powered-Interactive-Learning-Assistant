@@ -1,9 +1,7 @@
 import os
-import csv
-import sqlite3
 import json
 import re
-import numpy as np
+import sqlite3
 
 from flask import Flask, render_template, request
 
@@ -11,29 +9,31 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "questions.db")
-CSV_FILE = os.path.join(BASE_DIR, "questions.csv")
+DATA_FILE = os.path.join(BASE_DIR, "questions_data.json")
 
-model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2",threads=1)
+NORMAL_THRESHOLD = 0.20
+REPEAT_THRESHOLD = 0.20
 
-NORMAL_THRESHOLD = 0.55
-REPEAT_THRESHOLD = 0.65
+# Load pre-generated question data
+with open(DATA_FILE, "r", encoding="utf-8") as file:
+    data = json.load(file)
+
+records = [
+    (
+        index,
+        item["question"],
+        item["answer"],
+        item["year"],
+        item["marks"],
+        json.dumps(item["embedding"])
+    )
+    for index, item in enumerate(data, start=1)
+]
 
 
-# 1. Create database tables
 def create_database():
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS questions (
-            question_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            question_text TEXT NOT NULL,
-            answer_text TEXT NOT NULL,
-            exam_year INTEGER,
-            marks INTEGER,
-            embedding TEXT
-        )
-    """)
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS search_history (
@@ -48,141 +48,46 @@ def create_database():
     connection.close()
 
 
-# 2. Import questions from CSV
-def import_questions():
-    connection = sqlite3.connect(DATABASE)
-    cursor = connection.cursor()
-
-    cursor.execute("SELECT COUNT(*) FROM questions")
-    count = cursor.fetchone()[0]
-
-    if count == 0:
-        if not os.path.exists(CSV_FILE):
-            raise FileNotFoundError("questions.csv file not found!")
-
-        with open(CSV_FILE, "r", encoding="utf-8-sig", newline="") as file:
-            reader = csv.DictReader(file)
-
-            for row in reader:
-                question = row.get("question_text", "").strip()
-                answer = row.get("answer_text", "").strip()
-                year = row.get("exam_year", "").strip()
-                marks = row.get("marks", "").strip()
-
-                if not question or not answer:
-                    continue
-
-                year_match = re.search(r"\d{4}", year)
-                marks_match = re.search(r"\d+", marks)
-
-                cursor.execute("""
-                    INSERT INTO questions
-                    (question_text, answer_text, exam_year, marks)
-                    VALUES (?, ?, ?, ?)
-                """, (
-                    question,
-                    answer,
-                    int(year_match.group()) if year_match else None,
-                    int(marks_match.group()) if marks_match else None
-                ))
-
-    connection.commit()
-    connection.close()
+create_database()
 
 
-# 3. Generate embeddings for questions
-def generate_embeddings():
-    connection = sqlite3.connect(DATABASE)
-    cursor = connection.cursor()
+def clean_text(text):
+    text = re.sub(r"[^a-zA-Z0-9 ]", " ", text.lower())
 
-    cursor.execute("""
-        SELECT question_id, question_text
-        FROM questions
-        WHERE embedding IS NULL
-    """)
+    ignored_words = {
+        "the", "is", "a", "an", "and", "or", "of",
+        "to", "in", "on", "for", "what", "how",
+        "why", "explain", "write", "about", "please"
+    }
 
-    records = cursor.fetchall()
-
-    for start in range(0, len(records), 32):
-        batch = records[start:start + 32]
-
-        question_texts = [row[1] for row in batch]
-        embeddings = list(model.embed(question_texts))
-
-        for row, embedding in zip(batch, embeddings):
-            cursor.execute("""
-                UPDATE questions
-                SET embedding = ?
-                WHERE question_id = ?
-            """, (
-                json.dumps(embedding.tolist()),
-                row[0]
-            ))
-
-        connection.commit()
-
-    connection.close()
+    return {
+        word for word in text.split()
+        if word not in ignored_words
+    }
 
 
-# 4. Initialize database automatically
-def initialize_database():
-    create_database()
-    import_questions()
-    generate_embeddings()
-
-
-initialize_database()
-
-
-# 5. Get questions from database
-def get_database_questions():
-    connection = sqlite3.connect(DATABASE)
-    cursor = connection.cursor()
-
-    cursor.execute("""
-        SELECT question_id, question_text, answer_text,
-               exam_year, marks, embedding
-        FROM questions
-        WHERE embedding IS NOT NULL
-    """)
-
-    records = cursor.fetchall()
-    connection.close()
-
-    return records
-
-
-# 6. Compare questions using cosine similarity
 def compare_questions(question, records):
-    query_embedding = np.array(
-        list(model.embed([question]))[0]
-    )
-
+    query_words = clean_text(question)
     matches = []
 
     for record in records:
-        stored_embedding = np.array(json.loads(record[5]))
+        stored_words = clean_text(record[1])
 
-        denominator = (
-            np.linalg.norm(query_embedding) *
-            np.linalg.norm(stored_embedding)
-        )
-
-        if denominator == 0:
+        if not query_words or not stored_words:
             continue
 
-        score = np.dot(
-            query_embedding, stored_embedding
-        ) / denominator
+        common_words = query_words.intersection(stored_words)
+        all_words = query_words.union(stored_words)
 
-        matches.append((float(score), record))
+        score = len(common_words) / len(all_words)
+
+        matches.append((score, record))
 
     matches.sort(key=lambda item: item[0], reverse=True)
 
     return matches
 
 
-# 7. Save search history
 def save_history(question, matched_id=None):
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
@@ -197,33 +102,19 @@ def save_history(question, matched_id=None):
     connection.close()
 
 
-# 8. Search questions by year
 def get_year_questions(year):
-    connection = sqlite3.connect(DATABASE)
-    cursor = connection.cursor()
-
-    cursor.execute("""
-        SELECT question_text, answer_text, exam_year, marks
-        FROM questions
-        WHERE exam_year = ?
-        ORDER BY question_id
-    """, (year,))
-
-    questions = cursor.fetchall()
-    connection.close()
-
     return [
         {
-            "question": row[0],
-            "answer": row[1],
-            "year": row[2],
-            "marks": row[3]
+            "question": row[1],
+            "answer": row[2],
+            "year": row[3],
+            "marks": row[4]
         }
-        for row in questions
+        for row in records
+        if row[3] == year
     ]
 
 
-# 9. Find repeated questions
 def find_repeated_question(question, records):
     target = re.sub(
         r"(?i)^.*?how many times has\s+",
@@ -257,6 +148,9 @@ def find_repeated_question(question, records):
         if record[3] is not None
     })
 
+    if not years:
+        return None
+
     return {
         "count": len(years),
         "years": years,
@@ -264,7 +158,6 @@ def find_repeated_question(question, records):
     }
 
 
-# 10. Find answer for normal questions
 def find_answer(question, records):
     matches = compare_questions(question, records)
 
@@ -282,7 +175,6 @@ def find_answer(question, records):
     }
 
 
-# 11. Main application route
 @app.route("/", methods=["GET", "POST"])
 def home():
     question = ""
@@ -294,8 +186,6 @@ def home():
         question = request.form.get("question", "").strip()
 
         if question:
-            records = get_database_questions()
-
             year_match = re.search(
                 r"\b(2023|2024|2025|2026)\b",
                 question
