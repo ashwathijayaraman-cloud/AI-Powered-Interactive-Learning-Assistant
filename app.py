@@ -14,7 +14,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "questions.db")
 CSV_FILE = os.path.join(BASE_DIR, "questions.csv")
 
-model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
+model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2",threads=1)
 
 NORMAL_THRESHOLD = 0.55
 REPEAT_THRESHOLD = 0.65
