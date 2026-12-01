@@ -6,7 +6,6 @@ import re
 import numpy as np
 
 from flask import Flask, render_template, request
-from fastembed import TextEmbedding
 
 app = Flask(__name__)
 
