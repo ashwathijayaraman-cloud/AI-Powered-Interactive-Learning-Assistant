@@ -14,7 +14,7 @@ DATA_FILE = os.path.join(BASE_DIR, "questions_data.json")
 NORMAL_THRESHOLD = 0.20
 REPEAT_THRESHOLD = 0.20
 
-# Load pre-generated question data
+# Load question data
 with open(DATA_FILE, "r", encoding="utf-8") as file:
     data = json.load(file)
 
@@ -25,7 +25,7 @@ records = [
         item["answer"],
         item["year"],
         item["marks"],
-        json.dumps(item["embedding"])
+        json.dumps(item.get("embedding", []))
     )
     for index, item in enumerate(data, start=1)
 ]
@@ -51,13 +51,59 @@ def create_database():
 create_database()
 
 
+def is_unsupported_subject(question):
+    question_lower = question.lower()
+
+    unsupported_subjects = [
+        "tamil",
+        "math",
+        "maths",
+        "mathematics",
+        "science",
+        "social science",
+        "social studies",
+        "physics",
+        "chemistry",
+        "biology",
+        "history",
+        "geography",
+        "computer science",
+        "hindi",
+        "telugu",
+        "malayalam",
+        "kannada",
+        "sanskrit",
+        "economics",
+        "commerce",
+        "accountancy",
+        "business studies",
+        "political science"
+    ]
+
+    for subject in unsupported_subjects:
+        pattern = r"\b" + re.escape(subject) + r"\b"
+
+        if re.search(pattern, question_lower):
+            return True
+
+    # Reject non-English scripts
+    if any(
+        char.isalpha() and not ("a" <= char.lower() <= "z")
+        for char in question
+    ):
+        return True
+
+    return False
+
+
 def clean_text(text):
     text = re.sub(r"[^a-zA-Z0-9 ]", " ", text.lower())
 
     ignored_words = {
         "the", "is", "a", "an", "and", "or", "of",
         "to", "in", "on", "for", "what", "how",
-        "why", "explain", "write", "about", "please"
+        "why", "explain", "write", "about", "please",
+        "i", "want", "give", "me", "show", "find"
     }
 
     return {
@@ -181,56 +227,70 @@ def home():
     result = None
     year_questions = []
     repeat_info = None
+    unsupported_subject = False
 
     if request.method == "POST":
         question = request.form.get("question", "").strip()
 
         if question:
-            year_match = re.search(
-                r"\b(2023|2024|2025|2026)\b",
-                question
-            )
 
-            is_year_search = (
-                year_match and
-                any(word in question.lower() for word in [
-                    "question", "questions", "paper", "papers"
-                ])
-            )
-
-            is_repeat_search = any(
-                phrase in question.lower()
-                for phrase in [
-                    "how many times",
-                    "how often",
-                    "repeated question",
-                    "repeat question",
-                    "which years",
-                    "in how many years"
-                ]
-            )
-
-            if is_year_search:
-                year = int(year_match.group(1))
-                year_questions = get_year_questions(year)
-                save_history(question)
-
-            elif is_repeat_search:
-                repeat_info = find_repeated_question(
-                    question, records
-                )
+            # Subject check must happen before year search
+            if is_unsupported_subject(question):
+                unsupported_subject = True
                 save_history(question)
 
             else:
-                result = find_answer(question, records)
+                year_match = re.search(
+                    r"\b(2023|2024|2025|2026)\b",
+                    question
+                )
 
-                if result:
-                    save_history(
-                        question,
-                        result["question_id"]
+                is_year_search = (
+                    year_match is not None
+                    and any(
+                        word in question.lower()
+                        for word in [
+                            "question",
+                            "questions",
+                            "paper",
+                            "papers"
+                        ]
                     )
-                else:
+                )
+
+                is_repeat_search = any(
+                    phrase in question.lower()
+                    for phrase in [
+                        "how many times",
+                        "how often",
+                        "repeated question",
+                        "repeat question",
+                        "which years",
+                        "in how many years"
+                    ]
+                )
+
+                if is_year_search:
+                    year = int(year_match.group(1))
+                    year_questions = get_year_questions(year)
                     save_history(question)
+
+                elif is_repeat_search:
+                    repeat_info = find_repeated_question(
+                        question, records
+                    )
+                    save_history(question)
+
+                else:
+                    result = find_answer(question, records)
+
+                    if result:
+                        save_history(
+                            question,
+                            result["question_id"]
+                        )
+                    else:
+                        save_history(question)
 
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
@@ -251,7 +311,8 @@ def home():
         result=result,
         history=history,
         year_questions=year_questions,
-        repeat_info=repeat_info
+        repeat_info=repeat_info,
+        unsupported_subject=unsupported_subject
     )
 
 
