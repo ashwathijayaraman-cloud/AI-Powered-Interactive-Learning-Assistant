@@ -19,7 +19,9 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 11;
     text-align: center;
     padding: 15px;
 }
@@ -51,14 +53,18 @@ header p {
 /* Sidebar */
 .sidebar {
     position: fixed;
-    top: 85px;
+    top: 75px;
     left: 0;
     width: 280px;
-    height: calc(100vh - 85px);
+    height: calc(100vh - 75px);
     background: white;
-    padding: 25px 20px;
+    padding: 20px;
     box-shadow: 3px 0 15px rgba(0,0,0,0.12);
     z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 
     transform: translateX(-110%);
     transition: transform 0.3s ease;
@@ -70,8 +76,9 @@ header p {
 
 .sidebar h3 {
     color: #243b64;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
     font-size: 19px;
+    flex-shrink: 0;
 }
 
 /* New Chat */
@@ -84,21 +91,40 @@ header p {
     border-radius: 8px;
     font-size: 15px;
     cursor: pointer;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
+    flex-shrink: 0;
 }
 
 .new-chat:hover {
     background: #36578d;
 }
 
-/* History Items */
+/* History List */
+.history-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 5px;
+}
+
+.history-list form {
+    width: 100%;
+}
+
 .history-item {
+    display: block;
+    width: 100%;
     padding: 13px;
     margin-bottom: 8px;
+    border: none;
     border-radius: 8px;
     cursor: pointer;
     color: #444;
+    background: transparent;
     font-size: 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .history-item:hover {
@@ -111,8 +137,8 @@ main {
     min-height: calc(100vh - 155px);
     display: flex;
     justify-content: center;
-    align-items: center;
-    padding: 35px 20px;
+    align-items: flex-start;
+    padding: 30px 20px;
 }
 
 /* Question Container */
@@ -178,6 +204,7 @@ textarea:focus {
     background: #f3f5fa;
     border-left: 4px solid #243b64;
     border-radius: 9px;
+    overflow-wrap: anywhere;
 }
 
 .result h3 {
@@ -188,6 +215,10 @@ textarea:focus {
 .result p {
     margin-bottom: 11px;
     line-height: 1.5;
+}
+
+.year-question {
+    margin-bottom: 20px;
 }
 
 /* Footer */
