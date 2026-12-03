@@ -6,45 +6,48 @@ Live Website: https://ai-powered-interactive-learning-2tul.onrender.com
 
 Project Overview
 
-The AI-Powered Interactive Learning Assistant is a web-based learning application designed to help SSLC English students search previous public examination questions and answers.
+The AI-Powered Interactive Learning Assistant is a web-based learning application designed to help students access previous public examination questions and answers.
 
-Students can enter questions in natural English and receive relevant answers from the stored question dataset. The application also supports examination-year searches and repeated-question identification.
+The application provides a simple interface for students to search questions using natural English. It retrieves relevant answers from the stored question dataset and also supports examination-year searches and repeated-question identification.
+
+The project interface is titled SSLC and HSC Learning Support. The currently available question dataset focuses on SSLC English.
 
 Features
 
-- Search questions using natural English.
-- Retrieve relevant answers from previous examination questions.
-- Search questions by examination year (2023–2026).
-- Identify repeated questions and their examination years.
-- Display answers, examination years, and marks.
-- View previous search history.
-- Reopen previous searches.
-- Display a message when a question is unavailable in the database.
+1.Search questions using natural English.
+2.Retrieve relevant answers from previous examination questions.
+3.Search questions by examination year (2023–2026).
+4.Identify repeated questions and their examination years.
+5.Display answers, examination years, and marks.
+6.View previous search history.
+7.Reopen previous searches.
+8.Display a message when a question is unavailable in the database.
+9.Support for the currently available SSLC English question dataset.
 
 Technologies Used
 
-- Python
-- Flask
-- HTML
-- CSS
-- SQLite
-- JSON
-- Regular Expressions
+1.Python
+2.Flask
+3.HTML
+4.CSS
+5.SQLite
+6.JSON
+7.Regular Expressions
 
 Project Structure
 
-- "app.py" – Main Flask application and question-matching logic.
-- "database.py" – Database creation.
-- "import_questions.py" – Imports questions into the database.
-- "generate_embeddings.py" – Generates question embeddings during dataset preparation.
-- "export_embeddings.py" – Exports prepared question data into JSON format.
-- "questions.csv" – Question and answer dataset.
-- "questions_data.json" – Prepared question and answer data.
-- "questions.db" – Local database file.
-- "templates/index.html" – Frontend page.
-- "static/style.css" – Frontend styling.
-- "requirements.txt" – Required Python packages.
-- "Procfile" – Deployment configuration.
+1."app.py" – Main Flask application and question-matching logic.
+2."database.py" – Database creation.
+3."import_questions.py" – Imports questions into the database.
+4."generate_embeddings.py" – Generates question embeddings during dataset preparation.
+5."export_embeddings.py" – Exports prepared question data into JSON format.
+6."questions.csv" – Question and answer dataset.
+7."questions_data.json" – Prepared question and answer data.
+8."questions.db" – Local database file.
+9."templates/index.html" – Frontend page.
+10."static/style.css" – Frontend styling.
+11."requirements.txt" – Required Python packages.
+12."Procfile" – Deployment configuration.
 
 How It Works
 
@@ -62,27 +65,27 @@ Installation and Execution
 
 1. Clone this repository:
    
-   "git clone https://github.com/ashwathijayaraman-cloud/AI-Powered-Interactive-Learning-Assistant.git"
+   git clone https://github.com/ashwathijayaraman-cloud/AI-Powered-Interactive-Learning-Assistant.git
 
 2. Open the project folder.
 
 3. Install the required packages:
    
-   "pip install -r requirements.txt"
+   pip install -r requirements.txt
 
 4. Make sure "questions_data.json" is available in the project folder.
 
 5. Run the application:
    
-   "python app.py"
+   python app.py
 
 6. Open the following URL in your browser:
    
-   "http://127.0.0.1:5000"
+   http://127.0.0.1:5000
 
 Project Purpose
 
-The purpose of this project is to make previous public examination question papers and answers easier for SSLC English students to access and study through a simple web-based learning application.
+The purpose of this project is to make previous public examination questions and answers easier for students to access and study through a simple, interactive web-based learning application.
 
 Author
 
